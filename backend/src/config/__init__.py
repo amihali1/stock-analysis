@@ -67,6 +67,12 @@ class Settings(BaseSettings):
     # submit. Default off. Turn on for $1k live so a $400 stock at $250/trade
     # can still be sized at ~0.6 shares. Min notional $1 (Alpaca constraint).
     enable_fractional_shares: bool = False
+    # Daily Ollama sentiment job (04:00 ET). Off by default since 2026-12-07:
+    # weight_sentiment=0 and sentiment features are excluded from directional
+    # training, so the job fed nothing; measured rank IC was ~0 (5d +0.009,
+    # 10d -0.024 over 58 days) for ~1.3h GPU/day. The job stays registered and
+    # records "skipped (disabled)"; set ENABLE_SENTIMENT_JOB=true to resume.
+    enable_sentiment_job: bool = False
     min_confidence: float = 0.75  # Deprecated — kept for back-compat; see min_directional_lift / min_sentiment_confidence below
 
     # ntfy.sh topic for pipeline push alerts (same topic Alertmanager and the

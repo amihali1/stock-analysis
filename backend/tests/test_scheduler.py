@@ -353,6 +353,21 @@ def test_max_ticker_price_default_off():
     assert Settings.model_fields["max_ticker_price"].default == 0.0
 
 
+def test_job_sentiment_skips_when_disabled(clean_scheduler, monkeypatch):
+    """With enable_sentiment_job off, the job must not touch Ollama and must
+    still record a skip so the health endpoint shows it ran."""
+    from src.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "enable_sentiment_job", False)
+
+    def _boom():
+        raise AssertionError("sentiment body must not run when disabled")
+
+    monkeypatch.setattr(scheduler_module, "_job_sentiment_async", _boom)
+    scheduler_module.job_sentiment()
+    assert health_module.last_job_runs["sentiment"].startswith("skipped (disabled)")
+
+
 def test_sentiment_upsert_failure_does_not_drop_batch(clean_scheduler, monkeypatch):
     """A single ticker's sentiment upsert blowing up must not silently drop the
     remaining tickers in the batch. Regression target: prior to this fix the

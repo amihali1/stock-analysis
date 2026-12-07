@@ -197,6 +197,11 @@ def job_sentiment():
     us a fresh loop in the executor thread and a hard error if the body
     fails to start.
     """
+    from src.config import get_settings
+
+    if not get_settings().enable_sentiment_job:
+        _record_run("sentiment", "skipped (disabled)")
+        return
     asyncio.run(_job_sentiment_async())
 
 
